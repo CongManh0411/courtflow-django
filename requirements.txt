@@ -1,0 +1,6 @@
+Django>=5.1,<5.3
+python-dotenv>=1.0.1
+Pillow>=10.4.0
+PyMySQL>=1.1.1
+# Nếu máy đã có C++ Build Tools hoặc wheel tương thích, có thể dùng mysqlclient thay cho PyMySQL:
+# mysqlclient>=2.2.4
