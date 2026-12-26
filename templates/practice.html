@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Trang thực hành Lab 1{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 text-success">Trang thực hành - Lab 1 Buổi 2</h2>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-info">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<form method="post" class="row g-2 mb-4">
+  {% csrf_token %}
+  <div class="col-auto">
+    <input type="text" name="name" class="form-control" placeholder="Nhập tên của bạn">
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-success">Gửi</button>
+  </div>
+</form>
+
+<table class="table table-hover align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Mã sân</th>
+      <th>Tên sân</th>
+      <th>Trạng thái</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for court in courts %}
+    <tr>
+      <td class="fw-semibold">{{ court.code }}</td>
+      <td>{{ court.name }}</td>
+      <td><span class="badge {{ court.badge_class }}">{{ court.status_label }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
