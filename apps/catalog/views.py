@@ -1,4 +1,5 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import redirect, render
 
 
 def home_view(request):
@@ -30,3 +31,20 @@ def home_view(request):
         },
     ]
     return render(request, 'home.html', {'sample_courts': sample_courts})
+
+def practice_view(request):
+    """Trang thực hành Lab 1 - Buổi 2 (VietAnh)."""
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        if name:
+            messages.success(request, f'Xin chào {name}! Form POST đã gửi thành công.')
+        else:
+            messages.error(request, 'Vui lòng nhập tên trước khi gửi.')
+        return redirect('catalog:practice')
+
+    courts = [
+        {'code': 'SAN01', 'name': 'Sân 01', 'status_label': 'Sẵn sàng', 'badge_class': 'bg-success'},
+        {'code': 'SAN02', 'name': 'Sân 02', 'status_label': 'Đang chơi', 'badge_class': 'bg-secondary'},
+        {'code': 'SAN08', 'name': 'Sân 08', 'status_label': 'Đang bảo trì', 'badge_class': 'bg-warning text-dark'},
+    ]
+    return render(request, 'practice.html', {'courts': courts})
