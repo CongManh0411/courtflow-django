@@ -1,3 +1,4 @@
+from django.http import HttpResponse
 from django.shortcuts import render
 
 
@@ -30,3 +31,13 @@ def home_view(request):
         },
     ]
     return render(request, 'home.html', {'sample_courts': sample_courts})
+
+
+def court_list_view(request):
+    """Placeholder cho trang Danh sách sân (/courts/) – M3 sẽ hoàn thiện ở W2.5."""
+    return HttpResponse('Trang danh sách sân (/courts/) – đang chờ hoàn thiện ở W2.5.')
+
+
+def pricing_view(request):
+    """Placeholder cho trang Bảng giá & Dịch vụ (/pricing/) – M3 sẽ hoàn thiện ở W2.5."""
+    return HttpResponse('Trang bảng giá & dịch vụ (/pricing/) – đang chờ hoàn thiện ở W2.5.')
