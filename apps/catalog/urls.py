@@ -4,6 +4,14 @@ Lưu ý (W2.1): Các trang công khai '/', '/courts/', '/pricing/' được map 
 tại config/urls.py theo Sitemap W1.5.
 """
 
+from django.urls import path
+
+from . import views_admin
+
 app_name = 'catalog'
 
-urlpatterns = []
+urlpatterns = [
+    path('admin/courts/', views_admin.court_manage_list, name='court_manage_list'),
+    path('admin/courts/add/', views_admin.court_edit, name='court_add'),
+    path('admin/courts/<int:pk>/edit/', views_admin.court_edit, name='court_edit'),
+]
