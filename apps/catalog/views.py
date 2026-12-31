@@ -1,43 +1,36 @@
-from django.http import HttpResponse
 from django.shortcuts import render
+
+from .models import Court, PricingRule, Service
 
 
 def home_view(request):
-    """Trang chào mừng CourtFlow cho Tuần 1 (kèm dữ liệu mẫu 3 sân cho Lab 1)."""
-    sample_courts = [
-        {
-            'code': 'SAN01',
-            'name': 'Sân 01 – Thảm Yonex chuẩn thi đấu',
-            'surface_type': 'Thảm PVC Yonex',
-            'status': 'ACTIVE',
-            'status_label': 'Sẵn sàng',
-            'badge_class': 'bg-success',
-        },
-        {
-            'code': 'SAN02',
-            'name': 'Sân 02 – Thảm PVC tiêu chuẩn',
-            'surface_type': 'Thảm PVC',
-            'status': 'ACTIVE',
-            'status_label': 'Sẵn sàng',
-            'badge_class': 'bg-success',
-        },
-        {
-            'code': 'SAN08',
-            'name': 'Sân 08 – Đang thay đèn LED',
-            'surface_type': 'Thảm PVC',
-            'status': 'MAINTENANCE',
-            'status_label': 'Đang bảo trì',
-            'badge_class': 'bg-warning text-dark',
-        },
-    ]
-    return render(request, 'home.html', {'sample_courts': sample_courts})
+    courts = Court.objects.all()
+    return render(request, 'home.html', {'courts': courts})
 
 
 def court_list_view(request):
-    """Placeholder cho trang Danh sách sân (/courts/) – M3 sẽ hoàn thiện ở W2.5."""
-    return HttpResponse('Trang danh sách sân (/courts/) – đang chờ hoàn thiện ở W2.5.')
+    courts = Court.objects.all()
+    return render(request, 'catalog/court_list.html', {'courts': courts})
 
 
 def pricing_view(request):
-    """Placeholder cho trang Bảng giá & Dịch vụ (/pricing/) – M3 sẽ hoàn thiện ở W2.5."""
-    return HttpResponse('Trang bảng giá & dịch vụ (/pricing/) – đang chờ hoàn thiện ở W2.5.')
+    weekday_rules = PricingRule.objects.filter(
+        is_active=True,
+        day_type=PricingRule.DayType.WEEKDAY,
+    )
+    weekend_rules = PricingRule.objects.filter(
+        is_active=True,
+        day_type=PricingRule.DayType.WEEKEND,
+    )
+    active_services = Service.objects.filter(status=Service.Status.ACTIVE)
+
+    return render(request, 'catalog/pricing.html', {
+        'weekday_rules': weekday_rules,
+        'weekend_rules': weekend_rules,
+        'consumables': active_services.filter(
+            item_type=Service.ItemType.CONSUMABLE,
+        ),
+        'rentals': active_services.filter(
+            item_type=Service.ItemType.RENTAL,
+        ),
+    })
