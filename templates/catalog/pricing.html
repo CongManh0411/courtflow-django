@@ -32,7 +32,7 @@
                                 <td>{{ rule.name }}</td>
                                 <td>{{ rule.start_time|time:"H:i" }} – {{ rule.end_time|time:"H:i" }}</td>
                                 <td class="text-end text-nowrap">
-                                    {{ rule.price_per_hour|floatformat:"0" }} VNĐ
+                                    {{ rule.price_per_hour|floatformat:"0g" }} VNĐ
                                 </td>
                             </tr>
                             {% empty %}
@@ -72,7 +72,7 @@
                                 <td>{{ rule.name }}</td>
                                 <td>{{ rule.start_time|time:"H:i" }} – {{ rule.end_time|time:"H:i" }}</td>
                                 <td class="text-end text-nowrap">
-                                    {{ rule.price_per_hour|floatformat:"0" }} VNĐ
+                                    {{ rule.price_per_hour|floatformat:"0g" }} VNĐ
                                 </td>
                             </tr>
                             {% empty %}
@@ -114,7 +114,7 @@
                                 <td>{{ service.name }}</td>
                                 <td>{{ service.unit }}</td>
                                 <td class="text-end text-nowrap">
-                                    {{ service.unit_price|floatformat:"0" }} VNĐ
+                                    {{ service.unit_price|floatformat:"0g" }} VNĐ
                                 </td>
                             </tr>
                             {% empty %}
@@ -154,7 +154,7 @@
                                 <td>{{ service.name }}</td>
                                 <td>{{ service.unit }}</td>
                                 <td class="text-end text-nowrap">
-                                    {{ service.unit_price|floatformat:"0" }} VNĐ
+                                    {{ service.unit_price|floatformat:"0g" }} VNĐ
                                 </td>
                             </tr>
                             {% empty %}

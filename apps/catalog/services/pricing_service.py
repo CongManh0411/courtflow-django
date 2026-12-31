@@ -17,7 +17,7 @@ def _round_currency(amount: Decimal) -> Decimal:
 
 def calculate_court_price(play_date, start_time, end_time, is_online=False):
     """Tính tiền sân và tiền cọc; mỗi slot trả về giá snapshot và thành tiền."""
-    if not isinstance(play_date, date):
+    if not isinstance(play_date, date) or isinstance(play_date, datetime):
         raise ValidationError('Ngày chơi không hợp lệ.')
     if not isinstance(start_time, time) or not isinstance(end_time, time):
         raise ValidationError('Giờ bắt đầu và giờ kết thúc không hợp lệ.')
@@ -56,6 +56,9 @@ def calculate_court_price(play_date, start_time, end_time, is_online=False):
         if play_date.weekday() >= 5
         else PricingRule.DayType.WEEKDAY
     )
+    active_rules = list(
+        PricingRule.objects.filter(day_type=day_type, is_active=True)
+    )
     slots = []
     current_time = start_time
     court_total = _ZERO
@@ -64,18 +67,21 @@ def calculate_court_price(play_date, start_time, end_time, is_online=False):
         slot_end = (
             datetime.combine(play_date, current_time) + timedelta(minutes=slot_minutes)
         ).time()
-        matching_rules = PricingRule.objects.filter(
-            day_type=day_type,
-            is_active=True,
-            start_time__lte=current_time,
-            end_time__gte=slot_end,
-        )
-        rule = matching_rules.first()
-        if rule is None:
+        matching_rules = [
+            r for r in active_rules
+            if r.start_time <= current_time and r.end_time >= slot_end
+        ]
+        if not matching_rules:
             raise ValidationError(
                 f'Chưa có khung giá đang áp dụng cho ngày '
                 f'{play_date:%d/%m/%Y}, {current_time:%H:%M}–{slot_end:%H:%M}.'
             )
+        if len(matching_rules) > 1:
+            raise ValidationError(
+                f'Có nhiều hơn một khung giá chồng lấn cho ngày '
+                f'{play_date:%d/%m/%Y}, {current_time:%H:%M}–{slot_end:%H:%M}.'
+            )
+        rule = matching_rules[0]
 
         subtotal = _round_currency(
             rule.price_per_hour * Decimal(slot_minutes) / Decimal(60)

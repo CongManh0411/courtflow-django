@@ -15,7 +15,7 @@ def admin_required(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not request.user.is_authenticated:
-            return redirect_to_login(request.get_full_path(), '/admin/login/')
+            return redirect_to_login(request.get_full_path())
         if not (request.user.is_superuser or request.user.role == 'ADMIN'):
             raise PermissionDenied
         return view(request, *args, **kwargs)
@@ -30,11 +30,14 @@ def court_manage_list(request):
 @admin_required
 def court_edit(request, pk=None):
     court = get_object_or_404(Court, pk=pk) if pk else None
-    form = CourtForm(request.POST or None, request.FILES or None, instance=court)
-    if request.method == 'POST' and form.is_valid():
-        saved = form.save()
-        messages.success(request, f'Đã lưu sân {saved.code}.')
-        return redirect('catalog:court_manage_list')
+    if request.method == 'POST':
+        form = CourtForm(request.POST, request.FILES, instance=court)
+        if form.is_valid():
+            saved = form.save()
+            messages.success(request, f'Đã lưu sân {saved.code}.')
+            return redirect('catalog:court_manage_list')
+    else:
+        form = CourtForm(instance=court)
     return render(request, 'catalog/admin/court_form.html', {'form': form, 'court': court})
 
 
@@ -46,9 +49,12 @@ def pricing_manage_list(request):
 @admin_required
 def pricing_edit(request, pk=None):
     rule = get_object_or_404(PricingRule, pk=pk) if pk else None
-    form = PricingRuleForm(request.POST or None, instance=rule)
-    if request.method == 'POST' and form.is_valid():
-        saved = form.save()
-        messages.success(request, f'Đã lưu khung giá "{saved.name}".')
-        return redirect('catalog:pricing_manage_list')
+    if request.method == 'POST':
+        form = PricingRuleForm(request.POST, instance=rule)
+        if form.is_valid():
+            saved = form.save()
+            messages.success(request, f'Đã lưu khung giá "{saved.name}".')
+            return redirect('catalog:pricing_manage_list')
+    else:
+        form = PricingRuleForm(instance=rule)
     return render(request, 'catalog/admin/pricing_form.html', {'form': form, 'rule': rule})

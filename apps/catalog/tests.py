@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, datetime, time
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -190,3 +190,21 @@ class PricingServiceTests(TestCase):
                 time(8, 0),
                 time(9, 0),
             )
+
+    def test_datetime_play_date_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            calculate_court_price(
+                datetime(2026, 12, 30, 16, 0),
+                time(16, 0),
+                time(17, 0),
+            )
+
+    def test_calculate_court_price_uses_single_query(self):
+        with self.assertNumQueries(1):
+            result = calculate_court_price(
+                date(2026, 12, 30),
+                time(16, 0),
+                time(18, 0),
+                is_online=True,
+            )
+        self.assertEqual(result['court_total'], Decimal('200000'))
