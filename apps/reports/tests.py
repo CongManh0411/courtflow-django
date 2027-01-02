@@ -1,3 +1,4 @@
+import os
 from io import StringIO
 
 from django.core.management import call_command
@@ -22,6 +23,14 @@ class SeedDemoTests(TestCase):
 
     def test_du_lieu_hop_le(self):
         self.seed()
-        for obj in [*Court.objects.all(), *PricingRule.objects.all(), *Service.objects.all()]:
+        demo_password = os.getenv('DEMO_PASSWORD', 'Courtflow@2027')
+        for obj in [*User.objects.all(), *Court.objects.all(), *PricingRule.objects.all(), *Service.objects.all()]:
             obj.full_clean()
-        self.assertEqual(User.objects.get(username='staff_demo').role, User.Role.STAFF)
+        for username, expected_role in (
+            ('admin_demo', User.Role.ADMIN),
+            ('staff_demo', User.Role.STAFF),
+            ('customer_demo', User.Role.CUSTOMER),
+        ):
+            user = User.objects.get(username=username)
+            self.assertEqual(user.role, expected_role)
+            self.assertTrue(user.check_password(demo_password))
