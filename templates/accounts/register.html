@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng ký tài khoản | CourtFlow{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <span class="badge bg-success-subtle text-success mb-2">Khách hàng thành viên</span>
+                    <h1 class="h4 fw-bold text-success mb-1">Đăng ký tài khoản</h1>
+                    <p class="text-muted small mb-0">
+                        Tạo tài khoản miễn phí để đặt sân cầu lông theo khung 30 phút.
+                    </p>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                                {{ field.label }}
+                                {% if field.field.required %}
+                                    <span class="text-danger">*</span>
+                                {% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text small">{{ field.help_text|safe }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-success w-100 fw-semibold">
+                        <i class="bi bi-person-plus me-1"></i> Đăng ký tài khoản
+                    </button>
+                </form>
+
+                <hr class="my-4">
+                <p class="text-center text-muted small mb-0">
+                    Đã có tài khoản?
+                    <a href="{% url 'accounts:login' %}" class="text-success fw-semibold text-decoration-none">
+                        Đăng nhập
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

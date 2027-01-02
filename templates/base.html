@@ -11,31 +11,137 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100 bg-light">
+    {% with url_name=request.resolver_match.url_name %}
     <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{% url 'home' %}">
                 <i class="bi bi-trophy-fill me-1"></i> CourtFlow
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link active" href="{% url 'home' %}">Trang chủ</a>
+                        <a class="nav-link{% if url_name == 'home' %} active{% endif %}" href="{% url 'home' %}">
+                            Trang chủ
+                        </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if url_name == 'court_list' %} active{% endif %}" href="{% url 'court_list' %}">
+                            Danh sách sân
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{% if url_name == 'pricing' %} active{% endif %}" href="{% url 'pricing' %}">
+                            Bảng giá &amp; Dịch vụ
+                        </a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'STAFF' or user.role == 'ADMIN' or user.is_superuser %}
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="posMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-shop me-1"></i>Quầy lễ tân (POS)
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="posMenu">
+                                    <li><span class="dropdown-item disabled">Lưới điều hành POS (Tuần 5)</span></li>
+                                    <li><span class="dropdown-item disabled">Tạo đơn Walk-in (Tuần 5)</span></li>
+                                </ul>
+                            </li>
+                        {% endif %}
+
+                        {% if user.role == 'ADMIN' or user.is_superuser %}
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle{% if url_name == 'court_manage_list' or url_name == 'pricing_manage_list' %} active{% endif %}" href="#" id="adminMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-gear-fill me-1"></i>Quản trị
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="adminMenu">
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'catalog:court_manage_list' %}">
+                                            <i class="bi bi-grid-3x3-gap me-2"></i>Quản lý sân
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'catalog:pricing_manage_list' %}">
+                                            <i class="bi bi-tags me-2"></i>Quản lý bảng giá
+                                        </a>
+                                    </li>
+                                    {% if user.is_staff %}
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item" href="/admin/">
+                                                <i class="bi bi-shield-lock me-2"></i>Django Admin
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><span class="dropdown-item disabled">Báo cáo doanh thu (Tuần 7)</span></li>
+                                </ul>
+                            </li>
+                        {% endif %}
+                    {% endif %}
                 </ul>
-                <span class="navbar-text text-white-50 small">
-                    Tuần 1 – Khung khởi tạo Django 5.x
-                </span>
+
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 text-white" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {% if user.is_superuser or user.role == 'ADMIN' %}
+                                    <span class="badge bg-warning text-dark">Quản trị</span>
+                                {% elif user.role == 'STAFF' %}
+                                    <span class="badge bg-info text-dark">Lễ tân</span>
+                                {% else %}
+                                    <span class="badge bg-light text-success">Khách hàng</span>
+                                {% endif %}
+                                <span class="fw-semibold">{{ user.full_name|default:user.username }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                                <li>
+                                    <div class="dropdown-header">
+                                        <div class="fw-semibold text-dark">{{ user.full_name|default:user.username }}</div>
+                                        <div class="small text-muted">@{{ user.username }}</div>
+                                    </div>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'accounts:profile' %}">
+                                        <i class="bi bi-person me-2"></i>Hồ sơ cá nhân
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:login' %}">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-light text-success fw-semibold btn-sm" href="{% url 'accounts:register' %}">
+                                <i class="bi bi-person-plus me-1"></i>Đăng ký
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
             </div>
         </div>
     </nav>
+    {% endwith %}
 
     <main class="container my-4 flex-grow-1">
         {% if messages %}
             {% for message in messages %}
-                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
                     {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
                 </div>
