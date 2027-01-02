@@ -208,3 +208,54 @@ class PricingServiceTests(TestCase):
                 is_online=True,
             )
         self.assertEqual(result['court_total'], Decimal('200000'))
+
+
+class PublicCatalogViewsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        for i in range(1, 7):
+            Court.objects.create(
+                code=f'SAN0{i}',
+                name=f'Sân 0{i}',
+                surface_type='Thảm PVC',
+                status=Court.Status.MAINTENANCE if i == 6 else Court.Status.ACTIVE,
+            )
+        PricingRule.objects.create(
+            name='Ngày thường 05:00–17:00',
+            day_type=PricingRule.DayType.WEEKDAY,
+            start_time=time(5, 0),
+            end_time=time(17, 0),
+            price_per_hour=Decimal('80000'),
+        )
+        PricingRule.objects.create(
+            name='Ngày thường 17:00–22:00',
+            day_type=PricingRule.DayType.WEEKDAY,
+            start_time=time(17, 0),
+            end_time=time(22, 0),
+            price_per_hour=Decimal('120000'),
+        )
+
+    def test_home_shows_featured_courts_and_min_price(self):
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context['courts']), 4)
+        self.assertContains(response, '5 / 6 sân')
+        self.assertContains(response, '80.000đ')
+
+    def test_court_list_filters_by_status_and_query(self):
+        maint = self.client.get('/courts/?status=MAINTENANCE')
+        self.assertEqual(maint.status_code, 200)
+        self.assertEqual(list(maint.context['courts'].values_list('code', flat=True)), ['SAN06'])
+
+        search = self.client.get('/courts/?q=SAN02')
+        self.assertEqual(search.status_code, 200)
+        self.assertEqual(list(search.context['courts'].values_list('code', flat=True)), ['SAN02'])
+
+    def test_pricing_formats_vnd_with_thousand_separators_and_slot_price(self):
+        response = self.client.get('/pricing/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '80.000 VNĐ')
+        self.assertContains(response, '40.000đ')
+        self.assertContains(response, '120.000 VNĐ')
+        self.assertContains(response, 'Cao điểm')
+

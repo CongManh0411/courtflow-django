@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load currency %}
 
 {% block title %}Quản lý bảng giá | CourtFlow{% endblock %}
 
@@ -47,7 +48,7 @@
                                 {{ rule.start_time|time:"H:i" }} – {{ rule.end_time|time:"H:i" }}
                             </span>
                         </td>
-                        <td class="text-end text-nowrap cf-price">{{ rule.price_per_hour|floatformat:"0g" }} đ</td>
+                        <td class="text-end text-nowrap cf-price">{{ rule.price_per_hour|vnd_short }}</td>
                         <td>
                             <span class="badge rounded-pill {% if rule.is_active %}bg-success{% else %}bg-secondary{% endif %}">
                                 {% if rule.is_active %}Đang áp dụng{% else %}Ngừng áp dụng{% endif %}

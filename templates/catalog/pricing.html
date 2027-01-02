@@ -1,16 +1,19 @@
 {% extends "base.html" %}
+{% load currency %}
 
 {% block title %}Bảng giá &amp; Dịch vụ – CourtFlow{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <div>
-        <span class="badge rounded-pill bg-success-subtle text-success mb-2">Minh bạch theo khung giờ</span>
+        <span class="badge rounded-pill bg-success-subtle text-success mb-2">Niêm yết công khai</span>
         <h1 class="h2 fw-bold text-dark mb-1">Bảng giá thuê sân &amp; Dịch vụ</h1>
-        <p class="text-secondary mb-0">Các khung giá đang áp dụng và danh mục hàng bán / đồ cho thuê tại quầy.</p>
+        <p class="text-secondary mb-0">
+            Đơn giá tính theo giờ và quy đổi trực tiếp từng slot 30 phút (lưu cứng snapshot khi đặt).
+        </p>
     </div>
     <a class="btn btn-outline-success rounded-pill px-4 fw-semibold" href="{% url 'court_list' %}">
-        <i class="bi bi-grid-3x3-gap me-1"></i> Xem danh sách sân
+        <i class="bi bi-grid-3x3-gap me-1"></i> Tra cứu danh sách sân
     </a>
 </div>
 
@@ -18,36 +21,47 @@
     <div class="col-lg-6">
         <div class="cf-card h-100 overflow-hidden">
             <div class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
-                <h2 class="h5 mb-0 fw-bold text-dark">
-                    <i class="bi bi-calendar-week me-2 text-success"></i>Ngày thường (T2 – T6)
-                </h2>
+                <div>
+                    <h2 class="h5 mb-0 fw-bold text-dark">
+                        <i class="bi bi-calendar-week me-2 text-success"></i>Ngày thường (Thứ 2 – Thứ 6)
+                    </h2>
+                </div>
                 <span class="badge rounded-pill bg-success-subtle text-success">WEEKDAY</span>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 cf-table">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4">Khung giá</th>
-                            <th>Thời gian</th>
-                            <th class="text-end pe-4">Giá / giờ</th>
+                            <th class="ps-4">Khung giờ</th>
+                            <th>Tên khung</th>
+                            <th class="text-end text-nowrap">Giá / 30p</th>
+                            <th class="text-end text-nowrap pe-4">Giá / giờ</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for rule in weekday_rules %}
-                            <tr>
-                                <td class="ps-4 fw-semibold">{{ rule.name }}</td>
-                                <td>
+                            <tr{% if weekday_peak_price and rule.price_per_hour == weekday_peak_price %} class="table-success bg-opacity-10"{% endif %}>
+                                <td class="ps-4 text-nowrap">
                                     <span class="badge bg-light text-dark border">
                                         {{ rule.start_time|time:"H:i" }} – {{ rule.end_time|time:"H:i" }}
                                     </span>
                                 </td>
+                                <td class="fw-semibold">
+                                    {{ rule.name }}
+                                    {% if weekday_peak_price and rule.price_per_hour == weekday_peak_price %}
+                                        <span class="badge rounded-pill bg-warning text-dark ms-1">Cao điểm</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap text-muted small">
+                                    {{ rule.price_per_hour|slot_price|vnd_short }}
+                                </td>
                                 <td class="text-end text-nowrap pe-4 cf-price">
-                                    {{ rule.price_per_hour|floatformat:"0g" }} VNĐ
+                                    {{ rule.price_per_hour|vnd }}
                                 </td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="3" class="text-center text-muted py-4">
+                                <td colspan="4" class="text-center text-muted py-4">
                                     Chưa có khung giá ngày thường đang áp dụng.
                                 </td>
                             </tr>
@@ -61,36 +75,47 @@
     <div class="col-lg-6">
         <div class="cf-card h-100 overflow-hidden">
             <div class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
-                <h2 class="h5 mb-0 fw-bold text-dark">
-                    <i class="bi bi-calendar2-event me-2 text-success"></i>Cuối tuần (T7 – CN)
-                </h2>
+                <div>
+                    <h2 class="h5 mb-0 fw-bold text-dark">
+                        <i class="bi bi-calendar2-event me-2 text-success"></i>Cuối tuần (Thứ 7 – Chủ nhật)
+                    </h2>
+                </div>
                 <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">WEEKEND</span>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 cf-table">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4">Khung giá</th>
-                            <th>Thời gian</th>
-                            <th class="text-end pe-4">Giá / giờ</th>
+                            <th class="ps-4">Khung giờ</th>
+                            <th>Tên khung</th>
+                            <th class="text-end text-nowrap">Giá / 30p</th>
+                            <th class="text-end text-nowrap pe-4">Giá / giờ</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for rule in weekend_rules %}
-                            <tr>
-                                <td class="ps-4 fw-semibold">{{ rule.name }}</td>
-                                <td>
+                            <tr{% if weekend_peak_price and rule.price_per_hour == weekend_peak_price %} class="table-warning bg-opacity-10"{% endif %}>
+                                <td class="ps-4 text-nowrap">
                                     <span class="badge bg-light text-dark border">
                                         {{ rule.start_time|time:"H:i" }} – {{ rule.end_time|time:"H:i" }}
                                     </span>
                                 </td>
+                                <td class="fw-semibold">
+                                    {{ rule.name }}
+                                    {% if weekend_peak_price and rule.price_per_hour == weekend_peak_price %}
+                                        <span class="badge rounded-pill bg-warning text-dark ms-1">Cao điểm</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap text-muted small">
+                                    {{ rule.price_per_hour|slot_price|vnd_short }}
+                                </td>
                                 <td class="text-end text-nowrap pe-4 cf-price">
-                                    {{ rule.price_per_hour|floatformat:"0g" }} VNĐ
+                                    {{ rule.price_per_hour|vnd }}
                                 </td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="3" class="text-center text-muted py-4">
+                                <td colspan="4" class="text-center text-muted py-4">
                                     Chưa có khung giá cuối tuần đang áp dụng.
                                 </td>
                             </tr>
@@ -107,87 +132,68 @@
     <div class="small">
         <div class="fw-bold mb-1">Quy tắc tính giá &amp; đặt sân trực tuyến</div>
         <div>
-            Đặt sân online tối thiểu <strong>60 phút (2 ô 30 phút)</strong>, đặt cọc trước <strong>30% tiền sân</strong> và giữ chỗ thanh toán trong <strong>10 phút</strong>.
-            Đơn đặt qua giao điểm giữa 2 khung giờ sẽ được tách tính tự động theo từng slot 30 phút.
+            Đặt sân online tối thiểu <strong>60 phút (2 ô 30 phút)</strong>, cọc trước <strong>30% tiền sân</strong> và giữ chỗ trong <strong>10 phút</strong>.
+            Hủy đơn hợp lệ trước giờ chơi tối thiểu <strong>6 giờ</strong>. Đơn cắt qua 2 khung giá được tách tính chính xác từng slot 30 phút.
         </div>
     </div>
 </div>
 
 <div class="row g-4">
     <div class="col-lg-6">
-        <div class="cf-card h-100 overflow-hidden">
-            <div class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
+        <div class="cf-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="h5 mb-0 fw-bold text-dark">
                     <i class="bi bi-basket2-fill me-2 text-success"></i>Hàng bán tại quầy
                 </h2>
-                <span class="badge rounded-pill bg-light text-secondary border">CONSUMABLE</span>
+                <span class="badge rounded-pill bg-success-subtle text-success">CONSUMABLE · {{ consumables|length }} món</span>
             </div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 cf-table">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="ps-4">Tên mặt hàng</th>
-                            <th>Đơn vị</th>
-                            <th class="text-end pe-4">Đơn giá</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for service in consumables %}
-                            <tr>
-                                <td class="ps-4 fw-semibold">{{ service.name }}</td>
-                                <td class="text-muted">{{ service.unit }}</td>
-                                <td class="text-end text-nowrap pe-4 cf-price">
-                                    {{ service.unit_price|floatformat:"0g" }} VNĐ
-                                </td>
-                            </tr>
-                        {% empty %}
-                            <tr>
-                                <td colspan="3" class="text-center text-muted py-4">
-                                    Chưa có hàng bán đang kinh doanh.
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <div class="row g-2">
+                {% for service in consumables %}
+                    <div class="col-sm-6">
+                        <div class="cf-service-tile p-3 h-100 d-flex flex-column justify-content-between">
+                            <div class="fw-semibold text-dark mb-1">{{ service.name }}</div>
+                            <div class="d-flex justify-content-between align-items-baseline">
+                                <span class="small text-muted">ĐVT: {{ service.unit }}</span>
+                                <span class="cf-price">{{ service.unit_price|vnd_short }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-center text-muted py-4">
+                        Chưa có hàng bán đang kinh doanh.
+                    </div>
+                {% endfor %}
             </div>
         </div>
     </div>
 
     <div class="col-lg-6">
-        <div class="cf-card h-100 overflow-hidden">
-            <div class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
+        <div class="cf-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="h5 mb-0 fw-bold text-dark">
-                    <i class="bi bi-bag-heart-fill me-2 text-success"></i>Đồ cho thuê
+                    <i class="bi bi-bag-heart-fill me-2 text-success"></i>Đồ cho thuê (Hoàn kho)
                 </h2>
-                <span class="badge rounded-pill bg-light text-secondary border">RENTAL</span>
+                <span class="badge rounded-pill bg-info-subtle text-info-emphasis">RENTAL · {{ rentals|length }} loại</span>
             </div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 cf-table">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="ps-4">Tên dụng cụ</th>
-                            <th>Đơn vị</th>
-                            <th class="text-end pe-4">Đơn giá</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for service in rentals %}
-                            <tr>
-                                <td class="ps-4 fw-semibold">{{ service.name }}</td>
-                                <td class="text-muted">{{ service.unit }}</td>
-                                <td class="text-end text-nowrap pe-4 cf-price">
-                                    {{ service.unit_price|floatformat:"0g" }} VNĐ
-                                </td>
-                            </tr>
-                        {% empty %}
-                            <tr>
-                                <td colspan="3" class="text-center text-muted py-4">
-                                    Chưa có đồ cho thuê đang kinh doanh.
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <div class="row g-2">
+                {% for service in rentals %}
+                    <div class="col-sm-6">
+                        <div class="cf-service-tile p-3 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="fw-semibold text-dark mb-1">{{ service.name }}</div>
+                                <div class="small text-muted mb-2">Trả lại quầy lễ tân khi Check-out</div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-baseline">
+                                <span class="small text-muted">ĐVT: {{ service.unit }}</span>
+                                <span class="cf-price">{{ service.unit_price|vnd_short }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-center text-muted py-4">
+                        Chưa có đồ cho thuê đang kinh doanh.
+                    </div>
+                {% endfor %}
             </div>
         </div>
     </div>

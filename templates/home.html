@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load currency %}
 
 {% block title %}CourtFlow – Đặt sân cầu lông trực tuyến &amp; POS{% endblock %}
 
@@ -18,7 +19,7 @@
             </p>
             <div class="d-flex flex-wrap gap-2">
                 <a class="btn btn-light text-success fw-semibold px-4 py-2 rounded-pill shadow-sm" href="{% url 'court_list' %}">
-                    <i class="bi bi-grid-3x3-gap-fill me-2"></i>Xem danh sách sân
+                    <i class="bi bi-search me-2"></i>Tra cứu &amp; lọc {{ total_courts }} sân
                 </a>
                 <a class="btn btn-outline-light fw-semibold px-4 py-2 rounded-pill" href="{% url 'pricing' %}">
                     <i class="bi bi-tags-fill me-2"></i>Xem bảng giá &amp; dịch vụ
@@ -66,36 +67,82 @@
 </section>
 
 <section class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="cf-card p-3 h-100 d-flex align-items-center gap-3">
-            <span class="cf-icon-box bg-success-subtle text-success">
-                <i class="bi bi-check2-circle"></i>
-            </span>
-            <div>
-                <div class="fw-bold">{{ courts|length }} sân thảm PVC tiêu chuẩn</div>
-                <div class="small text-muted">Ánh sáng chống chói, không gian thoáng rộng</div>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="cf-card p-3 h-100">
+            <div class="small text-muted mb-1">Sân đang sẵn sàng</div>
+            <div class="fs-4 fw-bold text-success">{{ active_courts_count }} / {{ total_courts }} sân</div>
+            <div class="small text-secondary">Cập nhật trực tiếp từ MySQL</div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="cf-card p-3 h-100 d-flex align-items-center gap-3">
-            <span class="cf-icon-box bg-success-subtle text-success">
-                <i class="bi bi-calculator"></i>
-            </span>
-            <div>
-                <div class="fw-bold">Tách khung giờ tự động</div>
-                <div class="small text-muted">Giá rõ ràng cho giờ thường, cao điểm &amp; cuối tuần</div>
+    <div class="col-6 col-lg-3">
+        <div class="cf-card p-3 h-100">
+            <div class="small text-muted mb-1">Giá thuê sân chỉ từ</div>
+            <div class="fs-4 fw-bold text-success">
+                {% if min_price %}{{ min_price|vnd_short }}{% else %}Liên hệ{% endif %}
             </div>
+            <div class="small text-secondary">Mỗi giờ (tách theo khung 30p)</div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="cf-card p-3 h-100 d-flex align-items-center gap-3">
-            <span class="cf-icon-box bg-success-subtle text-success">
-                <i class="bi bi-bag-check"></i>
-            </span>
-            <div>
-                <div class="fw-bold">POS nước uống, cầu &amp; thuê vợt</div>
-                <div class="small text-muted">Gọi thêm trực tiếp tại quầy, xuất hóa đơn chi tiết</div>
+    <div class="col-6 col-lg-3">
+        <div class="cf-card p-3 h-100">
+            <div class="small text-muted mb-1">Dịch vụ tại quầy POS</div>
+            <div class="fs-4 fw-bold text-success">{{ active_services_count }} mặt hàng</div>
+            <div class="small text-secondary">Nước uống, ống cầu &amp; thuê vợt</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="cf-card p-3 h-100">
+            <div class="small text-muted mb-1">Khung giờ phục vụ</div>
+            <div class="fs-4 fw-bold text-success">36 slots / ngày</div>
+            <div class="small text-secondary">Liên tục từ 05:00 đến 23:00</div>
+        </div>
+    </div>
+</section>
+
+<section class="cf-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold text-dark mb-1">
+                <i class="bi bi-signpost-split-fill me-2 text-success"></i>Quy trình đặt sân nhanh trong 3 bước
+            </h2>
+            <p class="text-muted small mb-0">Minh bạch tiền sân, chống trùng lịch tự động và xuất hóa đơn rõ ràng.</p>
+        </div>
+        <a href="{% url 'pricing' %}" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">
+            Xem chi tiết bảng giá
+        </a>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 h-100 d-flex gap-3 align-items-start">
+                <span class="cf-step-num">01</span>
+                <div>
+                    <div class="fw-bold mb-1">Chọn sân &amp; khung 30 phút</div>
+                    <p class="small text-secondary mb-0">
+                        Chọn từ 2 slot liên tiếp (60 phút trở lên) trên sân đang sẵn sàng; hệ thống tự tách giá theo khung giờ.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 h-100 d-flex gap-3 align-items-start">
+                <span class="cf-step-num">02</span>
+                <div>
+                    <div class="fw-bold mb-1">Giữ chỗ 10p &amp; cọc 30%</div>
+                    <p class="small text-secondary mb-0">
+                        Chuyển khoản cọc VietQR và tải biên lai trong 10 phút; lễ tân duyệt cọc để xác nhận lịch cố định.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 h-100 d-flex gap-3 align-items-start">
+                <span class="cf-step-num">03</span>
+                <div>
+                    <div class="fw-bold mb-1">Check-in, POS &amp; tất toán</div>
+                    <p class="small text-secondary mb-0">
+                        Nhận sân tại quầy, gọi thêm nước/cầu/thuê vợt linh hoạt; Check-out trừ sẵn tiền cọc và in hóa đơn.
+                    </p>
+                </div>
             </div>
         </div>
     </div>
@@ -105,12 +152,14 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
             <h2 class="h4 fw-bold text-dark mb-1">
-                <i class="bi bi-grid-3x3-gap-fill me-2 text-success"></i>Danh sách sân nổi bật
+                <i class="bi bi-stars me-2 text-success"></i>Một số sân tiêu biểu
             </h2>
-            <p class="text-muted small mb-0">Trạng thái cập nhật trực tiếp từ hệ thống quản lý sân.</p>
+            <p class="text-muted small mb-0">
+                Hiển thị nhanh {{ courts|length }} trong tổng số {{ total_courts }} sân — xem toàn bộ &amp; lọc trạng thái ở trang Danh sách sân.
+            </p>
         </div>
-        <a class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" href="{% url 'court_list' %}">
-            Xem tất cả sân <i class="bi bi-arrow-right ms-1"></i>
+        <a class="btn btn-success btn-sm rounded-pill px-4 fw-semibold" href="{% url 'court_list' %}">
+            Xem tất cả {{ total_courts }} sân <i class="bi bi-arrow-right ms-1"></i>
         </a>
     </div>
 
@@ -143,20 +192,9 @@
                         <div class="small text-muted mb-2">
                             <i class="bi bi-layers me-1 text-success"></i>{{ court.surface_type|default:"Thảm tiêu chuẩn" }}
                         </div>
-                        {% if court.description %}
-                            <p class="small text-secondary mb-3 flex-grow-1">{{ court.description|truncatechars:70 }}</p>
-                        {% else %}
-                            <p class="small text-muted mb-3 flex-grow-1">Sân đạt chuẩn tập luyện &amp; giao lưu phong trào.</p>
-                        {% endif %}
-                        {% if court.status == "ACTIVE" %}
-                            <a href="{% url 'pricing' %}" class="btn btn-outline-success btn-sm w-100 rounded-pill fw-semibold">
-                                Xem bảng giá
-                            </a>
-                        {% else %}
-                            <button type="button" class="btn btn-light text-muted btn-sm w-100 rounded-pill" disabled>
-                                {{ court.get_status_display }}
-                            </button>
-                        {% endif %}
+                        <p class="small text-secondary mb-0 flex-grow-1">
+                            {{ court.description|default:"Thảm PVC chống trượt, đạt chuẩn luyện tập và thi đấu phong trào."|truncatechars:70 }}
+                        </p>
                     </div>
                 </div>
             </div>

@@ -184,6 +184,47 @@ body {
     flex-shrink: 0;
 }
 
+.cf-step-num {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--cf-primary-dark), var(--cf-primary-light));
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.cf-court-media-side {
+    aspect-ratio: auto;
+    width: 100%;
+    min-height: 185px;
+    height: 100%;
+    border-radius: calc(1rem - 1px) 0 0 calc(1rem - 1px);
+}
+
+@media (max-width: 575.98px) {
+    .cf-court-media-side {
+        min-height: 160px;
+        border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0;
+    }
+}
+
+.cf-service-tile {
+    border: 1px solid var(--cf-border);
+    border-radius: 0.85rem;
+    background: #ffffff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cf-service-tile:hover {
+    border-color: rgba(25, 135, 84, 0.35);
+    box-shadow: 0 6px 18px rgba(13, 75, 46, 0.08);
+}
+
 /* Tabular numbers for aligned prices */
 .cf-price {
     font-variant-numeric: tabular-nums;
