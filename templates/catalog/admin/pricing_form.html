@@ -1,23 +1,62 @@
 {% extends "base.html" %}
 
-{% block title %}{% if rule %}Sửa khung giá{% else %}Thêm khung giá{% endif %}{% endblock %}
+{% block title %}{% if rule %}Sửa khung giá{% else %}Thêm khung giá{% endif %} | CourtFlow{% endblock %}
 
 {% block content %}
-<h3 class="text-success">{% if rule %}Sửa khung giá{% else %}Thêm khung giá{% endif %}</h3>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis mb-1">Quản trị bảng giá</span>
+                <h1 class="h3 fw-bold text-dark mb-0">
+                    {% if rule %}Sửa khung giá{% else %}Thêm khung giá mới{% endif %}
+                </h1>
+            </div>
+            <a href="{% url 'catalog:pricing_manage_list' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i>Quay lại
+            </a>
+        </div>
 
-<form method="post" class="card card-body" novalidate>
-    {% csrf_token %}
-    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
-    {% for field in form %}
-    <div class="mb-3">
-        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
-        {{ field }}
-        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        <form method="post" class="cf-card p-4" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger rounded-3 py-2 small">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+                {% if field.name == 'is_active' %}
+                    <div class="form-check form-switch mb-3">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}" class="form-check-label fw-semibold">
+                            {{ field.label }}
+                        </label>
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                            {{ field.label }}
+                            {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <div class="d-flex gap-2 pt-2">
+                <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
+                    <i class="bi bi-check-lg me-1"></i>Lưu khung giá
+                </button>
+                <a href="{% url 'catalog:pricing_manage_list' %}" class="btn btn-outline-secondary rounded-pill px-3">
+                    Hủy
+                </a>
+            </div>
+        </form>
     </div>
-    {% endfor %}
-    <div>
-        <button type="submit" class="btn btn-success">Lưu</button>
-        <a href="{% url 'catalog:pricing_manage_list' %}" class="btn btn-outline-secondary">Quay lại</a>
-    </div>
-</form>
+</div>
 {% endblock %}

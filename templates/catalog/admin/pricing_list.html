@@ -1,39 +1,71 @@
 {% extends "base.html" %}
 
-{% block title %}Quản lý bảng giá{% endblock %}
+{% block title %}Quản lý bảng giá | CourtFlow{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="text-success mb-0">Quản lý bảng giá</h3>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <a href="{% url 'catalog:court_manage_list' %}" class="btn btn-outline-secondary">Quản lý sân</a>
-        <a href="{% url 'catalog:pricing_add' %}" class="btn btn-success">Thêm khung giá</a>
+        <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis mb-2">Quản trị danh mục</span>
+        <h1 class="h3 fw-bold text-dark mb-0">
+            <i class="bi bi-tags-fill me-2 text-success"></i>Quản lý bảng giá khung giờ
+        </h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'catalog:court_manage_list' %}" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="bi bi-grid-3x3-gap me-1"></i>Quản lý sân
+        </a>
+        <a href="{% url 'catalog:pricing_add' %}" class="btn btn-success rounded-pill px-4 fw-semibold">
+            <i class="bi bi-plus-lg me-1"></i>Thêm khung giá
+        </a>
     </div>
 </div>
 
-<div class="table-responsive">
-<table class="table table-bordered bg-white align-middle">
-    <thead>
-        <tr><th>Tên khung giá</th><th>Loại ngày</th><th>Khung giờ</th><th>Giá / giờ</th><th>Trạng thái</th><th></th></tr>
-    </thead>
-    <tbody>
-        {% for rule in rules %}
-        <tr>
-            <td>{{ rule.name }}</td>
-            <td>{{ rule.get_day_type_display }}</td>
-            <td>{{ rule.start_time|time:"H:i" }} – {{ rule.end_time|time:"H:i" }}</td>
-            <td>{{ rule.price_per_hour|floatformat:"0g" }} đ</td>
-            <td>
-                <span class="badge {% if rule.is_active %}bg-success{% else %}bg-secondary{% endif %}">
-                    {% if rule.is_active %}Đang áp dụng{% else %}Ngừng áp dụng{% endif %}
-                </span>
-            </td>
-            <td><a href="{% url 'catalog:pricing_edit' rule.pk %}" class="btn btn-sm btn-outline-success">Sửa</a></td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="6" class="text-center text-muted">Chưa có khung giá nào.</td></tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="cf-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 cf-table">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Tên khung giá</th>
+                    <th>Loại ngày</th>
+                    <th>Khung giờ</th>
+                    <th class="text-end">Giá / giờ</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end pe-4">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rule in rules %}
+                    <tr>
+                        <td class="ps-4 fw-semibold">{{ rule.name }}</td>
+                        <td>
+                            <span class="badge rounded-pill {% if rule.day_type == 'WEEKDAY' %}bg-success-subtle text-success{% else %}bg-warning-subtle text-warning-emphasis{% endif %}">
+                                {{ rule.get_day_type_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">
+                                {{ rule.start_time|time:"H:i" }} – {{ rule.end_time|time:"H:i" }}
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap cf-price">{{ rule.price_per_hour|floatformat:"0g" }} đ</td>
+                        <td>
+                            <span class="badge rounded-pill {% if rule.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                {% if rule.is_active %}Đang áp dụng{% else %}Ngừng áp dụng{% endif %}
+                            </span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <a href="{% url 'catalog:pricing_edit' rule.pk %}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                                <i class="bi bi-pencil-square me-1"></i>Sửa
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">Chưa có khung giá nào.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}

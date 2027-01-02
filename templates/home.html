@@ -1,80 +1,173 @@
 {% extends "base.html" %}
 
-{% block title %}Chào mừng đến với CourtFlow{% endblock %}
+{% block title %}CourtFlow – Đặt sân cầu lông trực tuyến &amp; POS{% endblock %}
 
 {% block content %}
-<div class="p-4 p-md-5 mb-4 rounded-3 bg-white shadow-sm border">
-    <div class="row align-items-center">
+<section class="cf-hero p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4">
         <div class="col-lg-8">
-            <span class="badge bg-success-subtle text-success mb-2">CourtFlow</span>
-            <h1 class="display-6 fw-bold text-success">Quản lý cụm sân cầu lông &amp; POS</h1>
-            <p class="lead text-secondary mb-0">
-                Hệ thống đặt sân trực tuyến theo khung 30 phút, tính giá theo khung giờ
-                và hỗ trợ các dịch vụ tại quầy.
+            <span class="badge rounded-pill bg-white text-success fw-semibold px-3 py-2 mb-3">
+                <i class="bi bi-lightning-charge-fill me-1"></i>Hệ thống Cụm Sân Cầu Lông CourtFlow
+            </span>
+            <h1 class="display-6 fw-bold mb-3">
+                Đặt sân cầu lông trực tuyến – Minh bạch khung giờ, nhận sân tức thì
+            </h1>
+            <p class="lead opacity-90 mb-4">
+                Tra cứu trạng thái sân theo chuẩn slot 30 phút, tính giá tự động theo từng khung giờ
+                ngày thường / cuối tuần và phục vụ đầy đủ nước uống, cầu lông, thuê vợt tại quầy.
             </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-light text-success fw-semibold px-4 py-2 rounded-pill shadow-sm" href="{% url 'court_list' %}">
+                    <i class="bi bi-grid-3x3-gap-fill me-2"></i>Xem danh sách sân
+                </a>
+                <a class="btn btn-outline-light fw-semibold px-4 py-2 rounded-pill" href="{% url 'pricing' %}">
+                    <i class="bi bi-tags-fill me-2"></i>Xem bảng giá &amp; dịch vụ
+                </a>
+                {% if not user.is_authenticated %}
+                    <a class="btn btn-warning text-dark fw-semibold px-4 py-2 rounded-pill" href="{% url 'accounts:register' %}">
+                        <i class="bi bi-person-plus-fill me-2"></i>Đăng ký thành viên
+                    </a>
+                {% endif %}
+            </div>
         </div>
-        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-            <div class="p-3 bg-light rounded border text-start small">
-                <div class="fw-semibold mb-1">
-                    <i class="bi bi-clock me-1 text-success"></i> Giờ hoạt động: 05:00 – 23:00
+        <div class="col-lg-4">
+            <div class="cf-hero-glass p-4">
+                <div class="small text-uppercase fw-semibold opacity-75 mb-3">Thông tin cụm sân</div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="cf-icon-box bg-white bg-opacity-25 text-white">
+                        <i class="bi bi-clock-fill"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold">05:00 – 23:00</div>
+                        <div class="small opacity-75">Hoạt động tất cả các ngày</div>
+                    </div>
                 </div>
-                <div class="fw-semibold mb-1">
-                    <i class="bi bi-grid-3x3 me-1 text-success"></i> Chuẩn slot: 30 phút
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="cf-icon-box bg-white bg-opacity-25 text-white">
+                        <i class="bi bi-grid-3x3"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold">Chuẩn slot 30 phút</div>
+                        <div class="small opacity-75">Đặt online tối thiểu 60 phút</div>
+                    </div>
                 </div>
-                <div class="fw-semibold">
-                    <i class="bi bi-shield-check me-1 text-success"></i> Đặt sân trực tuyến
+                <div class="d-flex align-items-center gap-3">
+                    <span class="cf-icon-box bg-white bg-opacity-25 text-white">
+                        <i class="bi bi-shield-check"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold">Đặt cọc 30% minh bạch</div>
+                        <div class="small opacity-75">Lưu cứng đơn giá lịch sử</div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h2 class="h5 mb-0 fw-semibold">
-            <i class="bi bi-list-check me-2 text-success"></i>Danh sách sân
-        </h2>
-        <a class="btn btn-sm btn-outline-success" href="{% url 'court_list' %}">
-            Xem tất cả sân
-        </a>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Mã sân</th>
-                        <th>Tên sân</th>
-                        <th>Mặt sân</th>
-                        <th>Trạng thái</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for court in courts %}
-                    <tr>
-                        <td class="fw-semibold">{{ court.code }}</td>
-                        <td>{{ court.name }}</td>
-                        <td>{{ court.surface_type|default:"—" }}</td>
-                        <td>
-                            {% if court.status == "ACTIVE" %}
-                                <span class="badge bg-success">{{ court.get_status_display }}</span>
-                            {% elif court.status == "MAINTENANCE" %}
-                                <span class="badge bg-warning text-dark">{{ court.get_status_display }}</span>
-                            {% else %}
-                                <span class="badge bg-secondary">{{ court.get_status_display }}</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="4" class="text-center text-muted py-4">
-                            Chưa có sân nào trong hệ thống.
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+<section class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="cf-card p-3 h-100 d-flex align-items-center gap-3">
+            <span class="cf-icon-box bg-success-subtle text-success">
+                <i class="bi bi-check2-circle"></i>
+            </span>
+            <div>
+                <div class="fw-bold">{{ courts|length }} sân thảm PVC tiêu chuẩn</div>
+                <div class="small text-muted">Ánh sáng chống chói, không gian thoáng rộng</div>
+            </div>
         </div>
     </div>
-</div>
+    <div class="col-md-4">
+        <div class="cf-card p-3 h-100 d-flex align-items-center gap-3">
+            <span class="cf-icon-box bg-success-subtle text-success">
+                <i class="bi bi-calculator"></i>
+            </span>
+            <div>
+                <div class="fw-bold">Tách khung giờ tự động</div>
+                <div class="small text-muted">Giá rõ ràng cho giờ thường, cao điểm &amp; cuối tuần</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="cf-card p-3 h-100 d-flex align-items-center gap-3">
+            <span class="cf-icon-box bg-success-subtle text-success">
+                <i class="bi bi-bag-check"></i>
+            </span>
+            <div>
+                <div class="fw-bold">POS nước uống, cầu &amp; thuê vợt</div>
+                <div class="small text-muted">Gọi thêm trực tiếp tại quầy, xuất hóa đơn chi tiết</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h4 fw-bold text-dark mb-1">
+                <i class="bi bi-grid-3x3-gap-fill me-2 text-success"></i>Danh sách sân nổi bật
+            </h2>
+            <p class="text-muted small mb-0">Trạng thái cập nhật trực tiếp từ hệ thống quản lý sân.</p>
+        </div>
+        <a class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" href="{% url 'court_list' %}">
+            Xem tất cả sân <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-3">
+        {% for court in courts %}
+            <div class="col-sm-6 col-lg-3">
+                <div class="cf-card cf-card-hover h-100 d-flex flex-column">
+                    <div class="cf-court-media{% if court.status == 'MAINTENANCE' %} is-maintenance{% elif court.status == 'INACTIVE' %} is-inactive{% endif %}">
+                        {% if court.image %}
+                            <img src="{{ court.image.url }}" alt="{{ court.name }}">
+                        {% else %}
+                            <div class="cf-court-placeholder">
+                                <i class="bi bi-trophy fs-2 mb-1 opacity-75"></i>
+                                <span class="small fw-semibold opacity-90">{{ court.name }}</span>
+                            </div>
+                        {% endif %}
+                        <span class="cf-court-code-pill">{{ court.code }}</span>
+                        <span class="cf-court-status-pill">
+                            {% if court.status == "ACTIVE" %}
+                                <span class="badge rounded-pill bg-success shadow-sm">{{ court.get_status_display }}</span>
+                            {% elif court.status == "MAINTENANCE" %}
+                                <span class="badge rounded-pill bg-warning text-dark shadow-sm">{{ court.get_status_display }}</span>
+                            {% else %}
+                                <span class="badge rounded-pill bg-secondary shadow-sm">{{ court.get_status_display }}</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h3 class="h6 fw-bold mb-1">{{ court.name }}</h3>
+                        <div class="small text-muted mb-2">
+                            <i class="bi bi-layers me-1 text-success"></i>{{ court.surface_type|default:"Thảm tiêu chuẩn" }}
+                        </div>
+                        {% if court.description %}
+                            <p class="small text-secondary mb-3 flex-grow-1">{{ court.description|truncatechars:70 }}</p>
+                        {% else %}
+                            <p class="small text-muted mb-3 flex-grow-1">Sân đạt chuẩn tập luyện &amp; giao lưu phong trào.</p>
+                        {% endif %}
+                        {% if court.status == "ACTIVE" %}
+                            <a href="{% url 'pricing' %}" class="btn btn-outline-success btn-sm w-100 rounded-pill fw-semibold">
+                                Xem bảng giá
+                            </a>
+                        {% else %}
+                            <button type="button" class="btn btn-light text-muted btn-sm w-100 rounded-pill" disabled>
+                                {{ court.get_status_display }}
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="cf-card p-5 text-center text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                    Chưa có sân nào trong hệ thống.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

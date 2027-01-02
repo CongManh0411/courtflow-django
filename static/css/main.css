@@ -1,6 +1,239 @@
-/* CourtFlow base styles */
+/* CourtFlow Design System – Modern Emerald Badminton Theme */
+:root {
+    --cf-primary: #146c43;
+    --cf-primary-dark: #0d4b2e;
+    --cf-primary-light: #198754;
+    --cf-accent: #20c997;
+    --cf-bg: #f4f7f5;
+    --cf-surface: #ffffff;
+    --cf-border: rgba(15, 81, 50, 0.1);
+}
+
 body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--cf-bg);
+    color: #1f2937;
+}
+
+/* Navbar */
+.cf-navbar {
+    background: linear-gradient(135deg, var(--cf-primary-dark) 0%, var(--cf-primary-light) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cf-navbar .navbar-brand {
+    letter-spacing: -0.02em;
+}
+
+.cf-navbar .nav-link {
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.8rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cf-navbar .nav-link:hover,
+.cf-navbar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.cf-navbar .dropdown-menu {
+    border: 1px solid var(--cf-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 28px rgba(13, 75, 46, 0.14);
+    padding: 0.4rem;
+}
+
+.cf-navbar .dropdown-item {
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.75rem;
+}
+
+/* Hero banner with subtle badminton court geometry */
+.cf-hero {
+    background:
+        linear-gradient(135deg, rgba(13, 75, 46, 0.96) 0%, rgba(25, 135, 84, 0.92) 60%, rgba(32, 165, 114, 0.9) 100%);
+    color: #ffffff;
+    border-radius: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 14px 32px rgba(13, 75, 46, 0.16);
+}
+
+.cf-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+}
+
+.cf-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.cf-hero-glass {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    border-radius: 1rem;
+}
+
+/* Cards & hover elevation */
+.cf-card {
+    background-color: var(--cf-surface);
+    border: 1px solid var(--cf-border);
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.cf-card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.cf-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(13, 75, 46, 0.12);
+    border-color: rgba(25, 135, 84, 0.35);
+}
+
+/* Court card thumbnail & placeholder */
+.cf-court-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-top-left-radius: calc(1rem - 1px);
+    border-top-right-radius: calc(1rem - 1px);
+    background: linear-gradient(135deg, #0f5132 0%, #198754 100%);
+}
+
+.cf-court-media.is-maintenance {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+}
+
+.cf-court-media.is-inactive {
+    background: linear-gradient(135deg, #495057 0%, #343a40 100%);
+}
+
+.cf-court-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cf-court-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.92);
+    position: relative;
+}
+
+.cf-court-placeholder::before {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+}
+
+.cf-court-placeholder::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 50%;
+    border-top: 2px dashed rgba(255, 255, 255, 0.45);
+}
+
+.cf-court-code-pill {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    background: rgba(15, 23, 42, 0.65);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+}
+
+.cf-court-status-pill {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+}
+
+/* Feature icon circle */
+.cf-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+/* Tabular numbers for aligned prices */
+.cf-price {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--cf-primary);
+}
+
+/* Table polish */
+.cf-table thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+    font-weight: 700;
+    border-bottom-width: 1px;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+.cf-table tbody td {
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+/* Admin thumbnail */
+.cf-admin-thumb {
+    width: 72px;
+    height: 48px;
+    border-radius: 0.5rem;
+    object-fit: cover;
+    border: 1px solid var(--cf-border);
+}
+
+.cf-admin-thumb-empty {
+    width: 72px;
+    height: 48px;
+    border-radius: 0.5rem;
+    background: #eef3f0;
+    color: #7c8b83;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed rgba(15, 81, 50, 0.2);
+}
+
+/* Form focus emerald */
+.form-control:focus,
+.form-select:focus {
+    border-color: rgba(25, 135, 84, 0.55);
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.16);
 }
 
 @media print {
@@ -8,5 +241,9 @@ body {
     .navbar,
     footer {
         display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
     }
 }

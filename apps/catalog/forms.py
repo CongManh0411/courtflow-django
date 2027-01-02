@@ -51,7 +51,7 @@ class PricingRuleForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
             if name == 'is_active':
-                css = 'form-check-input d-block'
+                css = 'form-check-input'
             elif name == 'day_type':
                 css = 'form-select'
             else:
