@@ -5,9 +5,11 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import LoginForm, ProfileForm, RegisterForm
+from .models import User
 
 
 def register_view(request):
@@ -37,6 +39,15 @@ class CourtFlowLoginView(LoginView):
     template_name = 'accounts/login.html'
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def get_success_url(self):
+        redirect_to = self.get_redirect_url()
+        if redirect_to:
+            return redirect_to
+        user = self.request.user
+        if user.is_superuser or user.role == User.Role.ADMIN:
+            return reverse('catalog:court_manage_list')
+        return reverse('home')
 
     def form_valid(self, form):
         user = form.get_user()

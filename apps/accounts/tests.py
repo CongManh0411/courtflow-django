@@ -107,6 +107,27 @@ class AuthAndProfileTests(TestCase):
         )
         self.assertRedirects(response, profile_url)
 
+    def test_login_redirects_by_role_when_no_next(self):
+        admin_res = self.client.post(
+            reverse('accounts:login'),
+            {'username': 'admin_auth', 'password': 'StrongPass@2027'},
+        )
+        self.assertRedirects(admin_res, reverse('catalog:court_manage_list'))
+        self.client.logout()
+
+        staff_res = self.client.post(
+            reverse('accounts:login'),
+            {'username': 'staff_auth', 'password': 'StrongPass@2027'},
+        )
+        self.assertRedirects(staff_res, reverse('home'))
+        self.client.logout()
+
+        customer_res = self.client.post(
+            reverse('accounts:login'),
+            {'username': 'customer_auth', 'password': 'StrongPass@2027'},
+        )
+        self.assertRedirects(customer_res, reverse('home'))
+
     def test_login_invalid_credentials_shows_vietnamese_error(self):
         response = self.client.post(
             reverse('accounts:login'),
@@ -209,6 +230,8 @@ class RoleNavbarTests(TestCase):
         self.assertContains(response, reverse('accounts:profile'))
         self.assertContains(response, reverse('accounts:logout'))
         self.assertNotContains(response, 'Quầy lễ tân (POS)')
+        self.assertNotContains(response, 'Không gian Quản trị')
+        self.assertNotContains(response, 'Không gian Lễ tân')
         self.assertNotContains(response, reverse('catalog:court_manage_list'))
 
     def test_navbar_for_staff(self):
@@ -218,7 +241,9 @@ class RoleNavbarTests(TestCase):
         self.assertContains(response, 'Lễ Tân A')
         self.assertContains(response, 'Lễ tân')
         self.assertContains(response, 'Quầy lễ tân (POS)')
+        self.assertContains(response, 'Không gian Lễ tân')
         self.assertContains(response, reverse('accounts:profile'))
+        self.assertNotContains(response, 'Không gian Quản trị')
         self.assertNotContains(response, reverse('catalog:court_manage_list'))
 
     def test_navbar_for_admin(self):
@@ -228,5 +253,6 @@ class RoleNavbarTests(TestCase):
         self.assertContains(response, 'Chủ Sân')
         self.assertContains(response, 'Quản trị')
         self.assertContains(response, 'Quầy lễ tân (POS)')
+        self.assertContains(response, 'Không gian Quản trị')
         self.assertContains(response, reverse('catalog:court_manage_list'))
         self.assertContains(response, reverse('catalog:pricing_manage_list'))
